@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Bookings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="navbar admin-nav">
+    <span class="brand">Hotel Admin Panel</span>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/bookings">Bookings</a>
+        <a href="/admin/rooms">Rooms</a>
+        <a href="/admin/room_types">Room Types</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/pricing_log">Pricing Log</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="page-title">All Bookings</div>
+
+    <!-- Filter -->
+    <div style="margin-bottom:14px;">
+        <span style="font-size:13px; margin-right:8px;">Filter:</span>
+        <a href="/admin/bookings?status=all" style="margin-right:6px;">
+            <button class="btn btn-sm {% if status_filter == 'all' %}{% else %}btn-gray{% endif %}">All</button>
+        </a>
+        <a href="/admin/bookings?status=confirmed" style="margin-right:6px;">
+            <button class="btn btn-sm btn-success {% if status_filter != 'confirmed' %}btn-gray{% endif %}">Confirmed</button>
+        </a>
+        <a href="/admin/bookings?status=cancelled">
+            <button class="btn btn-sm btn-danger {% if status_filter != 'cancelled' %}btn-gray{% endif %}">Cancelled</button>
+        </a>
+    </div>
+
+    {% if bookings %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th><th>User</th><th>Room</th><th>Type</th>
+                <th>Check-in</th><th>Check-out</th><th>Amount (&#8377;)</th>
+                <th>Booking</th><th>Payment</th><th>Booked At</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.booking_id }}</td>
+            <td>{{ b.username }}</td>
+            <td>{{ b.room_number }}</td>
+            <td>{{ b.type_name }}</td>
+            <td>{{ b.check_in }}</td>
+            <td>{{ b.check_out }}</td>
+            <td>{{ "%.2f"|format(b.total_amount) }}</td>
+            <td><span class="badge-{{ b.booking_status }}">{{ b.booking_status.capitalize() }}</span></td>
+            <td><span class="badge-{{ b.payment_status }}">{{ (b.payment_status or '-').capitalize() }}</span></td>
+            <td style="font-size:11px; color:#888;">{{ b.booked_at }}</td>
+            <td>
+                {% if b.booking_status == 'confirmed' %}
+                    <form class="inline-form" method="POST" action="/admin/cancel_booking">
+                        <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+                        <button class="btn btn-sm btn-danger"
+                            onclick="return confirm('Cancel booking #{{ b.booking_id }}?')">Cancel</button>
+                    </form>
+                {% endif %}
+                {% if b.payment_status == 'pending' and b.booking_status == 'confirmed' %}
+                    <form class="inline-form" method="POST" action="/admin/pay_booking">
+                        <input type="hidden" name="payment_id" value="{{ b.payment_id }}">
+                        <button class="btn btn-sm btn-success">Mark Paid</button>
+                    </form>
+                {% endif %}
+                {% if b.payment_status == 'paid' %}
+                    <form class="inline-form" method="POST" action="/admin/refund_booking">
+                        <input type="hidden" name="payment_id" value="{{ b.payment_id }}">
+                        <button class="btn btn-sm btn-warn"
+                            onclick="return confirm('Refund this payment?')">Refund</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="color:#777">No bookings found.</p>
+    {% endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="navbar admin-nav">
+    <span class="brand">Hotel Admin Panel</span>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/bookings">Bookings</a>
+        <a href="/admin/rooms">Rooms</a>
+        <a href="/admin/room_types">Room Types</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/pricing_log">Pricing Log</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="page-title">Dashboard</div>
+
+    <!-- Stat Cards -->
+    <div class="stat-row">
+        <div class="stat-card">
+            <div class="label">Total Rooms</div>
+            <div class="value">{{ total_rooms }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Booked Rooms</div>
+            <div class="value red">{{ booked_rooms }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Occupancy</div>
+            <div class="value {% if occupancy_pct >= 70 %}red{% elif occupancy_pct >= 40 %}orange{% else %}green{% endif %}">
+                {{ occupancy_pct }}%
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Active Bookings</div>
+            <div class="value">{{ active_bookings }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Bookings Today</div>
+            <div class="value">{{ bookings_today }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Revenue Collected</div>
+            <div class="value green" style="font-size:18px;">&#8377;{{ "%.0f"|format(total_revenue) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Revenue Pending</div>
+            <div class="value orange" style="font-size:18px;">&#8377;{{ "%.0f"|format(pending_revenue) }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Registered Users</div>
+            <div class="value">{{ total_users }}</div>
+        </div>
+    </div>
+
+    <!-- Charts (matplotlib PNGs) -->
+    <div class="charts-row">
+        <div class="chart-box">
+            <h4>Room Occupancy by Type</h4>
+            <img src="/admin/chart/occupancy" alt="Occupancy chart">
+        </div>
+        <div class="chart-box">
+            <h4>Revenue by Room Type</h4>
+            <img src="/admin/chart/revenue" alt="Revenue chart">
+        </div>
+        <div class="chart-box">
+            <h4>Bookings Trend (Last 7 Days)</h4>
+            <img src="/admin/chart/bookings_trend" alt="Bookings trend">
+        </div>
+        <div class="chart-box">
+            <h4>Payment Distribution</h4>
+            <img src="/admin/chart/payment_status" alt="Payment pie chart">
+        </div>
+    </div>
+
+    <!-- Occupancy table -->
+    <div class="section-box" style="margin-bottom:20px;">
+        <h3>Occupancy Summary</h3>
+        <table class="admin-table">
+            <thead>
+                <tr><th>Room Type</th><th>Total</th><th>Booked</th><th>Available</th><th>Maintenance</th><th>Occupancy %</th></tr>
+            </thead>
+            <tbody>
+            {% for o in occupancy %}
+            <tr>
+                <td>{{ o.type_name }}</td>
+                <td>{{ o.total_rooms }}</td>
+                <td>{{ o.booked }}</td>
+                <td>{{ o.available }}</td>
+                <td>{{ o.maintenance }}</td>
+                <td>
+                    {% if o.total_rooms > 0 %}
+                        {{ "%.1f"|format((o.booked / o.total_rooms) * 100) }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Recent bookings -->
+    <div class="section-box">
+        <h3>Recent Bookings (last 10)</h3>
+        {% if recent_bookings %}
+        <table class="admin-table">
+            <thead>
+                <tr><th>#</th><th>User</th><th>Room</th><th>Type</th><th>Check-in</th><th>Check-out</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+                <td>{{ b.booking_id }}</td>
+                <td>{{ b.username }}</td>
+                <td>{{ b.room_number }}</td>
+                <td>{{ b.type_name }}</td>
+                <td>{{ b.check_in }}</td>
+                <td>{{ b.check_out }}</td>
+                <td>&#8377;{{ "%.2f"|format(b.total_amount) }}</td>
+                <td><span class="badge-{{ b.status }}">{{ b.status.capitalize() }}</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p style="color:#888; font-size:13px;">No bookings yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>

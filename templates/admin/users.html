@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Users</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="navbar admin-nav">
+    <span class="brand">Hotel Admin Panel</span>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/bookings">Bookings</a>
+        <a href="/admin/rooms">Rooms</a>
+        <a href="/admin/room_types">Room Types</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/pricing_log">Pricing Log</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="two-col">
+        <div>
+            <div class="page-title">All Users</div>
+            <table class="admin-table">
+                <thead>
+                    <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Bookings</th><th>Active</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.user_id }}</td>
+                    <td>{{ u.username }}</td>
+                    <td style="font-size:11px; color:#666;">{{ u.email or '-' }}</td>
+                    <td>
+                        {% if u.is_admin %}
+                            <span style="color:#1a5276; font-weight:bold;">Admin</span>
+                        {% else %}
+                            User
+                        {% endif %}
+                    </td>
+                    <td>{{ u.total_bookings }}</td>
+                    <td>
+                        {% if u.is_active %}
+                            <span style="color:#1e8449">Yes</span>
+                        {% else %}
+                            <span style="color:#a93226">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if not u.is_admin %}
+                            <!-- toggle active -->
+                            <form class="inline-form" method="POST" action="/admin/toggle_user">
+                                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                                <input type="hidden" name="new_status" value="{{ 0 if u.is_active else 1 }}">
+                                <button class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                                    {{ 'Disable' if u.is_active else 'Enable' }}
+                                </button>
+                            </form>
+
+                            <!-- reset password -->
+                            <form class="inline-form" method="POST" action="/admin/reset_password" style="margin-top:3px;">
+                                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                                <input type="text" name="new_password" placeholder="new pass" style="width:80px">
+                                <button class="btn btn-sm btn-warn">Reset</button>
+                            </form>
+                        {% else %}
+                            <span style="color:#aaa; font-size:11px;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div>
+            <div class="page-title">Add User</div>
+            <div class="section-box">
+                <form method="POST" action="/admin/add_user">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="text" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" name="is_admin" style="width:auto; margin-right:5px;">
+                            Admin account
+                        </label>
+                    </div>
+                    <button type="submit" class="btn">Add User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

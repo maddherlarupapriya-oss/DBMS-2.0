@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Pricing Log</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="navbar admin-nav">
+    <span class="brand">Hotel Admin Panel</span>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/bookings">Bookings</a>
+        <a href="/admin/rooms">Rooms</a>
+        <a href="/admin/room_types">Room Types</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/pricing_log">Pricing Log</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="page-title">Dynamic Pricing Log</div>
+    <p style="font-size:12px; color:#777; margin-bottom:16px;">
+        Every price change triggered by bookings, cancellations, or manual admin overrides. Last 100 entries.
+    </p>
+
+    {% if logs %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Room</th>
+                <th>Type</th>
+                <th>Old Price (&#8377;)</th>
+                <th>New Price (&#8377;)</th>
+                <th>Change</th>
+                <th>Reason</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.log_id }}</td>
+            <td>{{ log.room_number }}</td>
+            <td>{{ log.type_name }}</td>
+            <td>{{ "%.2f"|format(log.old_price) }}</td>
+            <td><b>{{ "%.2f"|format(log.new_price) }}</b></td>
+            <td>
+                {% set diff = log.new_price - log.old_price %}
+                {% if diff > 0 %}
+                    <span class="price-up">&#9650; +{{ "%.2f"|format(diff) }}</span>
+                {% elif diff < 0 %}
+                    <span class="price-down">&#9660; {{ "%.2f"|format(diff) }}</span>
+                {% else %}
+                    <span style="color:#aaa">no change</span>
+                {% endif %}
+            </td>
+            <td style="font-size:11px; color:#555; max-width:220px;">{{ log.reason }}</td>
+            <td style="font-size:11px; color:#888;">{{ log.changed_at }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="color:#777;">No price changes recorded yet. Book or cancel a room to trigger dynamic pricing.</p>
+    {% endif %}
+
+</div>
+</body>
+</html>

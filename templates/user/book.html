@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Confirm Booking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .confirm-box {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 24px;
+            max-width: 440px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        .summary-row:last-child { border-bottom: none; }
+        .summary-row .label { color: #666; }
+        .summary-row .value { font-weight: bold; color: #222; }
+        .total-row {
+            background: #eaf4fb;
+            border: 1px solid #aed6f1;
+            padding: 10px 14px;
+            margin: 14px 0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+        }
+        .total-row .amount { font-weight: bold; color: #1a5276; font-size: 18px; }
+        .demand-note {
+            font-size: 12px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            border-radius: 2px;
+        }
+        .demand-note.high { background: #fdedec; border: 1px solid #f5b7b1; color: #922b21; }
+        .demand-note.low  { background: #eafaf1; border: 1px solid #a9dfbf; color: #1e8449; }
+        .demand-note.std  { background: #fdfefe; border: 1px solid #d5d8dc; color: #555; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <span class="brand">Hotel Booking</span>
+    <div class="nav-links">
+        <a href="/select_dates">Search Rooms</a>
+        <a href="/my_bookings">My Bookings</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="page-title">Confirm Booking</div>
+
+    <div class="confirm-box">
+
+        {% if room.multiplier > 1.0 %}
+        <div class="demand-note high">
+            &#9650; <b>High demand for these dates.</b>
+            Price is {{ "%.0f"|format((room.multiplier - 1) * 100) }}% above standard rate.
+        </div>
+        {% elif room.multiplier < 1.0 %}
+        <div class="demand-note low">
+            &#9660; <b>Low demand — you're getting a discount.</b>
+            Price is {{ "%.0f"|format((1 - room.multiplier) * 100) }}% below standard rate.
+        </div>
+        {% else %}
+        <div class="demand-note std">
+            Standard rate applies for these dates.
+        </div>
+        {% endif %}
+
+        <div class="summary-row">
+            <span class="label">Room</span>
+            <span class="value">{{ room.room_number }} — {{ room.type_name }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Floor</span>
+            <span class="value">{{ room.floor_no }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Check-in</span>
+            <span class="value">{{ check_in }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Check-out</span>
+            <span class="value">{{ check_out }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Nights</span>
+            <span class="value">{{ nights }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Base Price per night</span>
+            <span class="value">&#8377;{{ "%.2f"|format(room.base_price) }}</span>
+        </div>
+        <div class="summary-row">
+            <span class="label">Adjusted Price per night</span>
+            <span class="value" style="color: #1a5276; font-weight: bold;">&#8377;{{ "%.2f"|format(room.date_price) }}</span>
+        </div>
+
+        <div class="total-row">
+            <span>Total Amount ({{ nights }} nights × &#8377;{{ "%.2f"|format(room.date_price) }})</span>
+            <span class="amount">&#8377;{{ "%.2f"|format(nights * room.date_price) }}</span>
+        </div>
+
+        <form method="POST" action="/book">
+            <input type="hidden" name="room_id"   value="{{ room.room_id }}">
+            <input type="hidden" name="check_in"  value="{{ check_in }}">
+            <input type="hidden" name="check_out" value="{{ check_out }}">
+            <input type="hidden" name="price"     value="{{ room.date_price }}">
+            <button type="submit" class="btn">Confirm &amp; Book</button>
+            <a href="/rooms?check_in={{ check_in }}&check_out={{ check_out }}"
+               style="margin-left:12px; font-size:12px;">Go back</a>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>

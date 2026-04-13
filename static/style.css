@@ -1,0 +1,173 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f0f0;
+    color: #222;
+    font-size: 14px;
+}
+
+a { color: #1a5276; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Navbar ── */
+.navbar {
+    background: #1a5276;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.navbar .brand { color: white; font-size: 17px; font-weight: bold; }
+.navbar .nav-links a { color: #ccc; margin-left: 14px; font-size: 13px; }
+.navbar .nav-links a:hover { color: white; text-decoration: none; }
+.navbar .nav-links span { color: #aed6f1; margin-left: 14px; font-size: 12px; }
+
+/* admin navbar slightly different color */
+.navbar.admin-nav { background: #1b2631; }
+
+/* ── Container ── */
+.container { max-width: 1100px; margin: 25px auto; padding: 0 15px; }
+
+/* ── Flash ── */
+.flash-msg {
+    background: #d6eaf8; border: 1px solid #85c1e9;
+    padding: 8px 12px; margin-bottom: 14px;
+    border-radius: 3px; font-size: 13px;
+}
+
+/* ── Login ── */
+.login-wrap { display: flex; justify-content: center; padding-top: 70px; }
+.login-box {
+    background: white; border: 1px solid #ccc;
+    padding: 30px; width: 320px;
+}
+.login-box h2 { margin-bottom: 6px; font-size: 19px; color: #1a5276; }
+.login-box p.sub { font-size: 12px; color: #888; margin-bottom: 20px; }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 13px; }
+.form-group label { display: block; margin-bottom: 4px; font-weight: bold; font-size: 12px; }
+.form-group input, .form-group select {
+    width: 100%; padding: 7px 9px;
+    border: 1px solid #bbb; border-radius: 2px; font-size: 13px;
+}
+.form-group input:focus, .form-group select:focus {
+    outline: none; border-color: #1a5276;
+}
+
+/* ── Buttons ── */
+.btn {
+    background: #1a5276; color: white; border: none;
+    padding: 7px 16px; cursor: pointer; font-size: 13px; border-radius: 2px;
+}
+.btn:hover { background: #154360; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-danger { background: #a93226; } .btn-danger:hover { background: #922b21; }
+.btn-success { background: #1e8449; } .btn-success:hover { background: #196f3d; }
+.btn-warn { background: #d68910; } .btn-warn:hover { background: #b7770d; }
+.btn-gray { background: #7f8c8d; } .btn-gray:hover { background: #6d7a7a; }
+
+/* ── Page title ── */
+.page-title {
+    font-size: 18px; margin-bottom: 18px;
+    color: #1a5276; border-bottom: 2px solid #1a5276;
+    padding-bottom: 5px;
+}
+.admin-nav ~ * .page-title { color: #1b2631; border-color: #1b2631; }
+
+/* ── Tables ── */
+table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #ccc; }
+table th {
+    background: #1a5276; color: white;
+    padding: 8px 10px; text-align: left; font-size: 12px;
+}
+.admin-table th { background: #1b2631; }
+table td { padding: 7px 10px; border-bottom: 1px solid #e5e5e5; font-size: 12px; }
+table tr:last-child td { border-bottom: none; }
+table tr:nth-child(even) { background: #fafafa; }
+
+/* ── Stat cards (admin dashboard) ── */
+.stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.stat-card {
+    background: white; border: 1px solid #ccc;
+    padding: 14px 16px;
+}
+.stat-card .label { font-size: 11px; color: #888; margin-bottom: 5px; }
+.stat-card .value { font-size: 24px; font-weight: bold; color: #1b2631; }
+.stat-card .value.green { color: #1e8449; }
+.stat-card .value.orange { color: #d68910; }
+.stat-card .value.red { color: #a93226; }
+
+/* ── Charts grid ── */
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+.chart-box {
+    background: white; border: 1px solid #ccc;
+    padding: 12px;
+}
+.chart-box h4 { font-size: 13px; margin-bottom: 10px; color: #333; }
+.chart-box img { width: 100%; height: auto; display: block; }
+
+/* ── Room cards (user view) ── */
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+.room-card { background: white; border: 1px solid #ccc; padding: 14px; }
+.room-card h3 { font-size: 15px; margin-bottom: 7px; color: #1a5276; }
+.room-card p { font-size: 12px; color: #555; margin-bottom: 3px; }
+.room-card .price { font-size: 18px; font-weight: bold; margin: 9px 0; }
+.room-card .price span { font-size: 11px; color: #888; font-weight: normal; }
+
+/* ── Status badges ── */
+.badge {
+    display: inline-block; padding: 2px 8px;
+    font-size: 11px; border-radius: 2px;
+}
+.badge-available { background: #d5f5e3; color: #1e8449; border: 1px solid #a9dfbf; }
+.badge-booked { background: #fadbd8; color: #a93226; border: 1px solid #f1948a; }
+.badge-maintenance { background: #fdebd0; color: #d35400; border: 1px solid #f0b27a; }
+.badge-confirmed { color: #1e8449; font-weight: bold; }
+.badge-cancelled { color: #a93226; }
+.badge-paid { color: #1e8449; }
+.badge-pending { color: #d68910; }
+.badge-refunded { color: #7f8c8d; }
+
+/* ── Booking form ── */
+.booking-form { background: white; border: 1px solid #ccc; padding: 22px; max-width: 420px; }
+.room-summary {
+    background: #eaf4fb; border: 1px solid #aed6f1;
+    padding: 10px 13px; margin-bottom: 16px; font-size: 13px;
+}
+
+/* ── Section box ── */
+.section-box {
+    background: white; border: 1px solid #ccc;
+    padding: 18px; margin-bottom: 20px;
+}
+.section-box h3 { font-size: 14px; margin-bottom: 14px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+
+/* ── Inline form in table ── */
+.inline-form { display: inline; margin: 0; }
+.inline-form input[type=number], .inline-form input[type=text] {
+    width: 80px; padding: 3px 5px; font-size: 12px;
+    border: 1px solid #bbb; border-radius: 2px; margin-right: 4px;
+}
+
+/* ── Two-col layout ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+/* ── Price change indicators ── */
+.price-up { color: #a93226; }
+.price-down { color: #1e8449; }

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Rooms</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="navbar admin-nav">
+    <span class="brand">Hotel Admin Panel</span>
+    <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/bookings">Bookings</a>
+        <a href="/admin/rooms">Rooms</a>
+        <a href="/admin/room_types">Room Types</a>
+        <a href="/admin/users">Users</a>
+        <a href="/admin/pricing_log">Pricing Log</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="two-col">
+
+        <div>
+            <div class="page-title">Rooms</div>
+
+            <table class="admin-table">
+                <thead>
+                    <tr><th>Room</th><th>Type</th><th>Floor</th><th>Base &#8377;</th><th>Current &#8377;</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td>{{ room.room_number }}</td>
+                    <td>{{ room.type_name }}</td>
+                    <td>{{ room.floor_no }}</td>
+                    <td>{{ "%.0f"|format(room.base_price) }}</td>
+                    <td><b>{{ "%.0f"|format(room.current_price) }}</b></td>
+                    <td>
+                        <span class="badge badge-{{ room.status }}">{{ room.status.capitalize() }}</span>
+                    </td>
+                    <td>
+                        <!-- override price -->
+                        <form class="inline-form" method="POST" action="/admin/override_price">
+                            <input type="hidden" name="room_id" value="{{ room.room_id }}">
+                            <input type="number" name="new_price" placeholder="price" min="1" step="0.01">
+                            <button class="btn btn-sm btn-warn">Set</button>
+                        </form>
+
+                        <!-- maintenance toggle -->
+                        {% if room.status == 'available' %}
+                        <form class="inline-form" method="POST" action="/admin/set_maintenance">
+                            <input type="hidden" name="room_id" value="{{ room.room_id }}">
+                            <input type="hidden" name="new_status" value="maintenance">
+                            <button class="btn btn-sm btn-warn" style="margin-top:3px;">Maintenance</button>
+                        </form>
+                        {% elif room.status == 'maintenance' %}
+                        <form class="inline-form" method="POST" action="/admin/set_maintenance">
+                            <input type="hidden" name="room_id" value="{{ room.room_id }}">
+                            <input type="hidden" name="new_status" value="available">
+                            <button class="btn btn-sm btn-success" style="margin-top:3px;">Set Available</button>
+                        </form>
+                        {% endif %}
+
+                        <!-- delete -->
+                        {% if room.status != 'booked' %}
+                        <form class="inline-form" method="POST" action="/admin/delete_room">
+                            <input type="hidden" name="room_id" value="{{ room.room_id }}">
+                            <button class="btn btn-sm btn-danger" style="margin-top:3px;"
+                                onclick="return confirm('Delete room {{ room.room_number }}?')">Delete</button>
+                        </form>
+                        {% endif %}
+
+                        <!-- recalc price -->
+                        <form class="inline-form" method="POST" action="/admin/recalc_price">
+                            <input type="hidden" name="room_id" value="{{ room.room_id }}">
+                            <button class="btn btn-sm" style="margin-top:3px;">Recalc</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div>
+            <div class="page-title">Add New Room</div>
+            <div class="section-box">
+                <form method="POST" action="/admin/add_room">
+                    <div class="form-group">
+                        <label>Room Number</label>
+                        <input type="text" name="room_number" placeholder="e.g. 401" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Room Type</label>
+                        <select name="type_id" required>
+                            {% for t in room_types %}
+                            <option value="{{ t.type_id }}">{{ t.type_name }} (&#8377;{{ t.base_price }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Floor Number</label>
+                        <input type="number" name="floor_no" placeholder="e.g. 4" min="1" required>
+                    </div>
+                    <button type="submit" class="btn">Add Room</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

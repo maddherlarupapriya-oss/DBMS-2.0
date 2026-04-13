@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Dates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .date-wrap {
+            display: flex;
+            justify-content: center;
+            padding-top: 80px;
+        }
+        .date-box {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 32px 36px;
+            width: 380px;
+        }
+        .date-box h2 {
+            font-size: 18px;
+            color: #1a5276;
+            margin-bottom: 6px;
+        }
+        .date-box p {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 22px;
+        }
+        .date-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <span class="brand">Hotel Booking</span>
+    <div class="nav-links">
+        <a href="/select_dates">Search Rooms</a>
+        <a href="/my_bookings">My Bookings</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="date-wrap">
+    <div class="date-box">
+        <h2>Find Available Rooms</h2>
+        <p>Select your stay dates to see rooms and current prices.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/select_dates">
+            <div class="date-row">
+                <div class="form-group">
+                    <label>Check-in</label>
+                    <input type="date" name="check_in" id="check_in" required>
+                </div>
+                <div class="form-group">
+                    <label>Check-out</label>
+                    <input type="date" name="check_out" id="check_out" required>
+                </div>
+            </div>
+            <button type="submit" class="btn" style="width:100%">Search Rooms</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('check_in').min  = today;
+    document.getElementById('check_out').min = today;
+    document.getElementById('check_in').addEventListener('change', function() {
+        document.getElementById('check_out').min = this.value;
+        if (document.getElementById('check_out').value <= this.value)
+            document.getElementById('check_out').value = '';
+    });
+</script>
+</body>
+</html>

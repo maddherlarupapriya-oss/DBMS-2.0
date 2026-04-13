@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Bookings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="navbar">
+    <span class="brand">Hotel Booking</span>
+    <div class="nav-links">
+        <a href="/rooms">Rooms</a>
+        <a href="/my_bookings">My Bookings</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="page-title">My Bookings</div>
+
+    {% if bookings %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th><th>Room</th><th>Type</th>
+                <th>Check-in</th><th>Check-out</th>
+                <th>Amount (&#8377;)</th><th>Status</th><th>Payment</th><th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.booking_id }}</td>
+            <td>{{ b.room_number }}</td>
+            <td>{{ b.type_name }}</td>
+            <td>{{ b.check_in }}</td>
+            <td>{{ b.check_out }}</td>
+            <td>{{ "%.2f"|format(b.total_amount) }}</td>
+            <td>
+                <span class="badge-{{ b.booking_status }}">{{ b.booking_status.capitalize() }}</span>
+            </td>
+            <td>
+                <span class="badge-{{ b.payment_status }}">{{ b.payment_status.capitalize() if b.payment_status else '-' }}</span>
+            </td>
+            <td>
+                {% if b.booking_status == 'confirmed' %}
+                    {% if b.payment_status == 'pending' %}
+                    <form class="inline-form" method="POST" action="/pay">
+                        <input type="hidden" name="payment_id" value="{{ b.payment_id }}">
+                        <button type="submit" class="btn btn-sm btn-success">Pay</button>
+                    </form>
+                    {% endif %}
+                    <form class="inline-form" method="POST" action="/cancel">
+                        <input type="hidden" name="booking_id" value="{{ b.booking_id }}">
+                        <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('Cancel booking #{{ b.booking_id }}?')">Cancel</button>
+                    </form>
+                {% else %}
+                    <span style="color:#ccc">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p style="color:#777">No bookings yet. <a href="/rooms">Browse rooms</a></p>
+    {% endif %}
+</div>
+</body>
+</html>

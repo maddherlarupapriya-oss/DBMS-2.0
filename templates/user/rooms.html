@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Rooms</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .date-bar {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 10px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .date-bar b { color: #1a5276; }
+        .date-bar a { font-size: 12px; }
+        .price-current { font-size: 20px; font-weight: bold; margin: 9px 0 2px 0; }
+        .price-current span { font-size: 11px; color: #888; font-weight: normal; }
+        .price-base { font-size: 12px; color: #aaa; margin-bottom: 10px; }
+        .price-base s { color: #bbb; }
+        .demand-tag {
+            font-size: 11px; padding: 2px 7px;
+            border-radius: 2px; margin-left: 6px;
+            vertical-align: middle;
+        }
+        .demand-high { background: #fadbd8; color: #a93226; }
+        .demand-low  { background: #d5f5e3; color: #1e8449; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <span class="brand">Hotel Booking</span>
+    <div class="nav-links">
+        <a href="/select_dates">Search Rooms</a>
+        <a href="/my_bookings">My Bookings</a>
+        <span>{{ session['username'] }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}{% for msg in messages %}<div class="flash-msg">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="page-title">Available Rooms</div>
+
+    <div class="date-bar">
+        <span>Check-in: <b>{{ check_in }}</b></span>
+        <span>Check-out: <b>{{ check_out }}</b></span>
+        <a href="/select_dates">&#8592; Change dates</a>
+    </div>
+
+    <div class="rooms-grid">
+    {% for room in rooms %}
+        <div class="room-card">
+            <h3>Room {{ room.room_number }}</h3>
+            <p>{{ room.type_name }} &nbsp;|&nbsp; Floor {{ room.floor_no }}</p>
+
+            {% if room.date_booked %}
+                <span class="badge badge-booked">Unavailable</span>
+            {% elif room.status == 'maintenance' %}
+                <span class="badge badge-maintenance">Maintenance</span>
+            {% else %}
+                <span class="badge badge-available">Available</span>
+            {% endif %}
+
+            <div class="price-current">
+                &#8377;{{ "%.2f"|format(room.date_price) }}
+                <span>/ night</span>
+                {% if room.multiplier > 1.0 %}
+                    <span class="demand-tag demand-high">&#9650; High Demand</span>
+                {% elif room.multiplier < 1.0 %}
+                    <span class="demand-tag demand-low">&#9660; Low Demand</span>
+                {% endif %}
+            </div>
+
+            {% if room.date_price != room.base_price %}
+            <div class="price-base">
+                Standard: <s>&#8377;{{ "%.2f"|format(room.base_price) }}</s>
+            </div>
+            {% else %}
+            <div class="price-base">&nbsp;</div>
+            {% endif %}
+
+            {% if room.bookable %}
+                <a href="/book?room_id={{ room.room_id }}&check_in={{ check_in }}&check_out={{ check_out }}">
+                    <button class="btn btn-sm">Book Now</button>
+                </a>
+            {% else %}
+                <button class="btn btn-sm btn-gray" disabled style="cursor:not-allowed">Not Available</button>
+            {% endif %}
+        </div>
+    {% else %}
+        <p style="color:#666">No rooms found.</p>
+    {% endfor %}
+    </div>
+</div>
+</body>
+</html>
