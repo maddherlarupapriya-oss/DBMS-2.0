@@ -1,11 +1,11 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash
 from db import get_conn
 from datetime import datetime
+from functools import wraps
 
 user_bp = Blueprint('user', __name__)
 
 def login_required(f):
-    from functools import wraps
     @wraps(f)
     def decorated(*args, **kwargs):
         if 'user_id' not in session or session.get('is_admin'):
@@ -80,7 +80,7 @@ def rooms():
     conn = get_conn()
     cur = conn.cursor(dictionary=True)
 
-    # Simplified: Get rooms and their CURRENT dynamic price directly from the view/table
+    # Get all rooms with current price and type info
     cur.execute("""
         SELECT r.room_id, r.room_number, r.status, r.floor_no, r.current_price,
                rt.type_id, rt.type_name, rt.base_price
@@ -92,9 +92,9 @@ def rooms():
 
     # Check which rooms are already booked for these dates
     cur.execute("""
-        SELECT DISTINCT room_id FROM bookings 
+        SELECT DISTINCT room_id FROM bookings
         WHERE status = 'confirmed'
-          AND check_in  < %s 
+          AND check_in < %s
           AND check_out > %s
     """, (check_out, check_in))
     booked_ids = {row['room_id'] for row in cur.fetchall()}
@@ -102,11 +102,14 @@ def rooms():
     cur.close()
     conn.close()
 
+    # Attach price and availability to each room
     for room in all_rooms:
-        # Use the current_price from the DB (which is updated by our logic)
         room['date_price'] = float(room['current_price'])
         room['date_booked'] = room['room_id'] in booked_ids
         room['bookable'] = room['status'] == 'available' and not room['date_booked']
+        
+        # Calculate the multiplier so the HTML template can show demand tags
+        room['multiplier'] = room['date_price'] / float(room['base_price']) if room['base_price'] else 1.0
 
     return render_template('user/rooms.html',
         rooms=all_rooms,
@@ -124,16 +127,17 @@ def book():
 
         conn = get_conn()
         cur = conn.cursor()
-        # book_room procedure handles recalculation internally now
+        # The 'book_room' procedure in schema.sql handles recalculation internally
         cur.callproc('book_room', [
             session['user_id'],
             int(room_id),
             check_in,
             check_out,
-            0, ''
+            0, '' # OUT parameters for booking_id and message
         ])
         conn.commit()
         
+        # Retrieve OUT parameters (index 4 and 5 correspond to booking_id and message)
         cur.execute("SELECT @_book_room_4, @_book_room_5")
         result = cur.fetchone()
         booking_id = result[0]
@@ -146,15 +150,20 @@ def book():
             return redirect(url_for('user.my_bookings'))
         return redirect(url_for('user.rooms', check_in=check_in, check_out=check_out))
 
-    # GET — Confirmation Page
+    # GET — Show Booking Confirmation Page
     room_id   = request.args.get('room_id')
     check_in  = request.args.get('check_in')
     check_out = request.args.get('check_out')
 
+    if not all([room_id, check_in, check_out]):
+        return redirect(url_for('user.select_dates'))
+
     conn = get_conn()
     cur = conn.cursor(dictionary=True)
+    # Fetch room details, current price, and base price
     cur.execute("""
-        SELECT r.room_id, r.room_number, r.current_price, rt.type_name
+        SELECT r.room_id, r.room_number, r.current_price, r.floor_no,
+               rt.type_name, rt.base_price
         FROM rooms r
         JOIN room_types rt ON r.type_id = rt.type_id
         WHERE r.room_id = %s
@@ -163,8 +172,17 @@ def book():
     cur.close()
     conn.close()
 
+    if not room:
+        flash('Room not found')
+        return redirect(url_for('user.select_dates'))
+
+    # Prepare data for the template
+    room['date_price'] = float(room['current_price'])
+    room['multiplier'] = room['date_price'] / float(room['base_price']) if room['base_price'] else 1.0
+
+    # Calculate stay duration
     nights = (datetime.strptime(check_out, '%Y-%m-%d') - datetime.strptime(check_in, '%Y-%m-%d')).days
-    total = float(room['current_price']) * nights
+    total = room['date_price'] * nights
 
     return render_template('user/book.html',
         room=room,
